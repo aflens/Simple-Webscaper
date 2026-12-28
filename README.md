@@ -6,7 +6,7 @@ A lightweight web scraper designed to extract employee information from websites
 Windows quick start
 ======================================
 
-1. Extract ZIP into a folder.
+1. Download the raw folder.
 2. Open that folder in File Explorer, type cmd into the address bar and press Enter.
 3. Install dependencies:
    py -m pip install requests beautifulsoup4 pandas openpyxl
