@@ -1,18 +1,3 @@
-#!/usr/bin/env python3
-"""Public employee directory crawler for Danish and English websites.
-
-This is a best-effort extractor, not a guarantee that every site exposes staff
-in a machine-readable way. It never logs in or bypasses access restrictions.
-
-Windows:
-    py -m pip install requests beautifulsoup4 pandas openpyxl
-    py employee_scraper.py https://lab.dk/kontakt/ --max-pages 50
-
-Optional JavaScript rendering:
-    py -m pip install playwright
-    py -m playwright install chromium
-    py employee_scraper.py https://example.com --javascript
-"""
 from __future__ import annotations
 
 import argparse
@@ -171,7 +156,9 @@ def from_email_block(link: Tag, url: str) -> Employee | None:
         content = visible(parent)
         if len(content) <= 450 and len(parent.select('a[href^="mailto:"]')) == 1:
             candidates.append(parent)
+
     # Prefer the smallest block with a plausible name, not merely an email.
+
     for block in candidates:
         strings = [tidy(s) for s in block.stripped_strings]
         strings = [s for s in strings if s and not EMAIL_RE.search(s)
@@ -190,7 +177,9 @@ def extract(html: str, url: str) -> tuple[list[Employee], BeautifulSoup]:
     """Combine structured data, common staff cards, and custom email tiles."""
     soup = BeautifulSoup(html, 'html.parser')
     records = []
+
     # Read structured data BEFORE removing scripts.
+    
     for person in jsonld_people(soup):
         records.append(Employee(
             name=schema_value(person, 'name'), job_title=schema_value(person, 'jobTitle'),
@@ -202,6 +191,8 @@ def extract(html: str, url: str) -> tuple[list[Employee], BeautifulSoup]:
             education=schema_value(person, 'alumniOf'),
             profile_links=schema_value(person, 'sameAs'), source_url=url))
     # Remove noise before interpreting text; preserve hyperlinks for crawling.
+
+
     for tag in soup.select('script, style, noscript'):
         tag.decompose()
     for card in soup.select(STAFF_CARD_SELECTORS):
@@ -212,7 +203,9 @@ def extract(html: str, url: str) -> tuple[list[Employee], BeautifulSoup]:
         record = from_email_block(link, url)
         if record:
             records.append(record)
+            
     # Profile pages without cards, but with a named heading and direct work email.
+    
     if not records and STAFF_LINK_RE.search(url):
         main = soup.select_one('main, article')
         if main:
@@ -308,7 +301,9 @@ class Crawler:
                         continue
                     records, soup = extract(html, url)
                     for record in records:
+
                         # Deduplicate by email when possible; otherwise name + company/host.
+                        
                         key = (host, record.work_email.casefold()) if record.work_email else (
                             host, record.name.casefold(), record.job_title.casefold())
                         if key not in people:
